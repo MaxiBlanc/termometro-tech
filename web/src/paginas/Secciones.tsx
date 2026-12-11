@@ -6,10 +6,6 @@ import estilos from './Pagina.module.css';
  * para probar la navegación, el tema y la carga de datos de punta a punta.
  */
 
-export function Comparar() {
-  return <Base titulo="Comparar" bajada="Elegí dos o más tecnologías y mirá sus curvas lado a lado." />;
-}
-
 export function ComoFunciona() {
   return <Base titulo="Cómo funciona" bajada="De las APIs de npm y GitHub a esta página, sin servidor ni base de datos." />;
 }
