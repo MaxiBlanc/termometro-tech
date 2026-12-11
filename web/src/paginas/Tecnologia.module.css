@@ -1,0 +1,127 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.encabezado {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.categoria {
+  justify-self: start;
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.categoria:hover {
+  color: var(--tinta);
+  text-decoration: underline;
+}
+
+.descripcion {
+  font-size: var(--texto-medio);
+  color: var(--tinta-suave);
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2) var(--espacio-6);
+}
+
+/* Cuatro cifras principales en una fila; en celular, de a dos. */
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--neutro);
+}
+
+.cifras > div {
+  display: grid;
+  gap: var(--espacio-1);
+  padding: var(--espacio-4) var(--espacio-4) 0 0;
+}
+
+.cifras > div + div {
+  padding-left: var(--espacio-4);
+  border-left: 1px solid var(--linea);
+}
+
+.cifras dt {
+  font-size: var(--texto-chico);
+  color: var(--tinta-suave);
+}
+
+.cifras dd {
+  margin: 0;
+  font-size: var(--titulo-3);
+  font-weight: 600;
+}
+
+.seccion {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.seccion h2 {
+  font-size: var(--texto-medio);
+}
+
+.tituloConAccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espacio-2) var(--espacio-6);
+}
+
+.veredicto {
+  font-size: var(--texto-medio);
+}
+
+.salud {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--espacio-12);
+  margin: 0;
+}
+
+.salud > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  padding: var(--espacio-3) 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.salud dt {
+  color: var(--tinta-suave);
+}
+
+.salud dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 550;
+}
+
+.nota {
+  font-size: var(--texto-chico);
+  color: var(--tinta-suave);
+}
+
+@media (max-width: 46rem) {
+  .cifras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cifras > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .salud {
+    grid-template-columns: 1fr;
+  }
+}

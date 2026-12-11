@@ -1,4 +1,4 @@
-import { isRouteErrorResponse, Link, useParams, useRouteError } from 'react-router';
+import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import estilos from './Pagina.module.css';
 
 /*
@@ -8,11 +8,6 @@ import estilos from './Pagina.module.css';
 
 export function Comparar() {
   return <Base titulo="Comparar" bajada="Elegí dos o más tecnologías y mirá sus curvas lado a lado." />;
-}
-
-export function Tecnologia() {
-  const { id } = useParams();
-  return <Base titulo={id ?? 'Tecnología'} bajada="Historial completo y salud del proyecto." />;
 }
 
 export function ComoFunciona() {

@@ -8,7 +8,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Layout } from './componentes/Layout';
 import { Inicio } from './paginas/Inicio';
 import { Rankings } from './paginas/Rankings';
-import { ComoFunciona, Comparar, ErrorDeRuta, NoEncontrada, Tecnologia } from './paginas/Secciones';
+import { ComoFunciona, Comparar, ErrorDeRuta, NoEncontrada } from './paginas/Secciones';
+import { Tecnologia } from './paginas/Tecnologia';
 
 const router = createBrowserRouter(
   [
