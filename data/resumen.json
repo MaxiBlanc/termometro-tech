@@ -1,0 +1,29 @@
+{
+  "semana": "2026-12-11",
+  "generadoEn": "2026-12-11T20:09:06.386Z",
+  "modelo": "gemini-3.5-flash-lite",
+  "texto": "En el termómetro tech de la semana del 4 al 10 de diciembre de 2026, el ecosistema de desarrollo muestra un crecimiento sostenido en npm. Entre los mayores incrementos mensuales destacan Solid con +24,9 %, Svelte con +22,6 %, y el Anthropic SDK con +21,3 %, impulsado por una alta adopción en pipelines y dependencias de inteligencia artificial.\n\nEn cuanto al volumen de descargas, herramientas esenciales como esbuild lideran con 467,6 M y un +12,3 % mensual, seguidas de cerca por Vite con 312,7 M y un +16,4 %. En el segmento frontend, React se mantiene a la cabeza con 291,2 M de descargas y un +14,8 %, mientras que en el backend Node, Express alcanza 225,4 M con un incremento del +16,0 %.",
+  "masCrecieron": [
+    {
+      "id": "solid",
+      "variacion": 0.2487
+    },
+    {
+      "id": "svelte",
+      "variacion": 0.2264
+    },
+    {
+      "id": "anthropic",
+      "variacion": 0.2133
+    },
+    {
+      "id": "openai",
+      "variacion": 0.1926
+    },
+    {
+      "id": "hono",
+      "variacion": 0.1748
+    }
+  ],
+  "masCayeron": []
+}
