@@ -40,3 +40,12 @@ export function hace(iso: string | null, ahora = Date.now()): string {
   const anios = Math.floor(meses / 12);
   return anios === 1 ? 'hace 1 año' : `hace ${anios} años`;
 }
+
+/** Semana "2026-12-11" → "4 al 10 de diciembre": los 7 días que mide (viernes a jueves). */
+export function periodo(semana: string): string {
+  const fin = Date.parse(`${semana}T00:00:00Z`) - 86_400_000;
+  const inicio = fin - 6 * 86_400_000;
+  const dia = (ms: number) => new Date(ms).getUTCDate();
+  const mes = (ms: number) => new Intl.DateTimeFormat('es-AR', { month: 'long', timeZone: 'UTC' }).format(ms);
+  return mes(inicio) === mes(fin) ? `${dia(inicio)} al ${dia(fin)} de ${mes(fin)}` : `${dia(inicio)} de ${mes(inicio)} al ${dia(fin)} de ${mes(fin)}`;
+}

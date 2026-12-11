@@ -1,0 +1,63 @@
+.figura {
+  margin: 0;
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.lienzo {
+  height: clamp(16rem, 40vw, 22rem);
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2) var(--espacio-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-chico);
+  color: var(--tinta-suave);
+}
+
+.leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.muestra {
+  display: inline-block;
+  width: 0.9rem;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.detalle {
+  min-width: 12rem;
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  font-size: var(--texto-chico);
+  box-shadow: 0 4px 16px color-mix(in oklab, var(--tinta) 12%, transparent);
+}
+
+.semana {
+  margin-bottom: var(--espacio-2);
+  color: var(--tinta-suave);
+}
+
+.detalle ul {
+  display: grid;
+  gap: var(--espacio-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detalle li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--espacio-2);
+}

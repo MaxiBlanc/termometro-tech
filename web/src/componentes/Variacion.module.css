@@ -1,0 +1,28 @@
+.variacion {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  white-space: nowrap;
+  font-weight: 550;
+}
+
+.flecha {
+  font-size: 0.7em;
+}
+
+/*
+ * El texto mezcla el color con la tinta para llegar a buen contraste;
+ * el color puro queda para las marcas grandes (fondos, barras).
+ */
+.sube {
+  color: color-mix(in oklab, var(--calor) 80%, var(--tinta));
+}
+
+.baja {
+  color: color-mix(in oklab, var(--frio) 80%, var(--tinta));
+}
+
+.estable,
+.sin-dato {
+  color: var(--tinta-suave);
+}
