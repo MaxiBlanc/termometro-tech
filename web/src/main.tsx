@@ -8,10 +8,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Layout } from './componentes/Layout';
 import { Inicio } from './paginas/Inicio';
 import { Rankings } from './paginas/Rankings';
-import { Comparar } from './paginas/Comparar';
 import { ComoFunciona } from './paginas/ComoFunciona';
 import { ErrorDeRuta, NoEncontrada } from './paginas/Secciones';
-import { Tecnologia } from './paginas/Tecnologia';
 
 const router = createBrowserRouter(
   [
@@ -21,8 +19,9 @@ const router = createBrowserRouter(
       children: [
         { index: true, element: <Inicio /> },
         { path: 'rankings', element: <Rankings /> },
-        { path: 'comparar', element: <Comparar /> },
-        { path: 'tecnologia/:id', element: <Tecnologia /> },
+        // Las páginas con gráficos (Recharts pesa) se descargan recién cuando se visitan.
+        { path: 'comparar', lazy: () => import('./paginas/Comparar').then((m) => ({ Component: m.Comparar })) },
+        { path: 'tecnologia/:id', lazy: () => import('./paginas/Tecnologia').then((m) => ({ Component: m.Tecnologia })) },
         { path: 'como-funciona', element: <ComoFunciona /> },
         { path: '*', element: <NoEncontrada /> },
       ],
