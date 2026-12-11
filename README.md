@@ -65,6 +65,22 @@ Después creá el token de GitHub y la clave de Gemini y cargalos en n8n siguien
 
 La versión de n8n está fijada en el `docker-compose.yml` para que una actualización no rompa el workflow sin aviso.
 
+### Workflows
+
+Están exportados en [`n8n/workflows/`](n8n/workflows). Para usarlos en otra instancia: en n8n, **Create workflow → ⋯ → Import from file**, importá primero los sub-workflows y después el resto, y en cada nodo con credencial elegí la tuya.
+
+| Workflow | Qué hace |
+|---|---|
+| `subir-archivos-a-github` | Sub-workflow: sube varios archivos al repo en **un solo commit** (Git Data API). |
+| `descargas-npm` | Sub-workflow: descargas diarias de npm, agrupando paquetes en una consulta y reintentando con espera creciente si npm limita (429). |
+| `carga-inicial-del-historial` | Se ejecuta **una vez**: carga 52 semanas de descargas en `data/historial.json`. |
+
+Si modificás un workflow en n8n, actualizá la copia del repo con:
+
+```bash
+npm run exportar-workflows
+```
+
 ## Cómo agregar o quitar una tecnología
 
 Editá solo [`data/tecnologias.json`](data/tecnologias.json):

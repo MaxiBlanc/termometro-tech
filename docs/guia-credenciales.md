@@ -80,13 +80,15 @@ Usamos un token **fine-grained**, que se limita a un solo repo y a un solo permi
 3. **Personal access tokens → Fine-grained tokens → Generate new token**.
 4. Completá:
    - **Token name:** `n8n Termómetro Tech`
-   - **Expiration:** 1 año (366 días). Anotá la fecha en tu calendario: cuando vence, el workflow empieza a fallar al leer el repo.
+   - **Expiration:** elegí **1 año** (el valor por defecto es 30 días). Anotá la fecha en tu calendario: cuando vence, el workflow empieza a fallar.
    - **Resource owner:** tu usuario.
    - **Repository access:** **Only select repositories** → elegí solo `termometro-tech`.
-5. En **Permissions → Repository permissions**:
-   - **Contents: Read and write.** Es el único que hay que cambiar. Alcanza para leer archivos y crear el commit (tree, commit y actualizar la rama).
-   - **Metadata: Read-only** queda marcado solo: GitHub lo exige.
-   - Todo lo demás queda en **No access**.
+5. En **Permissions**, el token arranca **sin ningún permiso** ("No repository permissions added yet"):
+   - Tocá **+ Add permissions**, buscá **Contents** y poné el acceso en **Read and write**. Alcanza para leer archivos y crear el commit (tree, commit y actualizar la rama).
+   - **Metadata: Read-only** se agrega solo y figura como *Required*: GitHub lo exige.
+   - No agregues nada más.
+
+   > Si te olvidás de este paso, el token igual puede **leer** (todo token lee repos públicos), pero al subir el commit n8n falla con `403 Resource not accessible by personal access token`.
 6. **Generate token** y copialo. GitHub lo muestra **una sola vez**.
 
 > La documentación de n8n sugiere tokens "classic", pero esos dan acceso a **todos** tus repos. El fine-grained alcanza para lo que hacemos y es más seguro.

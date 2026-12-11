@@ -1,0 +1,371 @@
+{
+  "id": "W7xu7iPuOqVinDGM",
+  "name": "Termómetro · Subir archivos a GitHub",
+  "nodes": [
+    {
+      "id": "n0",
+      "name": "Contrato",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ],
+      "parameters": {
+        "width": 760,
+        "height": 220,
+        "content": "## Sub-workflow: subir archivos a GitHub en UN solo commit\n**Entrada:** `archivos` (array de `{ ruta, contenido }`, contenido como texto) y `mensaje` (texto del commit).\n**Salida:** `{ ok, commit, url, archivos }`.\n**Repo y rama:** variables de entorno `TERMOMETRO_REPO` y `TERMOMETRO_RAMA` (ver n8n/.env).\n\nPasos de la Git Data API: leer la rama → leer su commit → crear un tree nuevo encima (base_tree) → crear el commit → mover la rama. Si alguien empujó a la rama en el medio, el último paso falla en vez de pisar su trabajo."
+      }
+    },
+    {
+      "id": "t1",
+      "name": "Al ser llamado",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "archivos",
+              "type": "array"
+            },
+            {
+              "name": "mensaje",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h1",
+      "name": "Leer rama",
+      "notes": "Why HTTP: el nodo GitHub crea un commit por archivo; para subir varios en un solo commit hace falta la Git Data API (ref → commit → tree → commit → ref).",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/{{ $env.TERMOMETRO_REPO }}/git/ref/heads/{{ $env.TERMOMETRO_RAMA }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "h2",
+      "name": "Leer commit actual",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/{{ $env.TERMOMETRO_REPO }}/git/commits/{{ $json.object.sha }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "h3",
+      "name": "Crear tree",
+      "notes": "base_tree conserva todos los archivos del repo que no se listan acá.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{ $env.TERMOMETRO_REPO }}/git/trees",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ base_tree: $json.tree.sha, tree: $('Al ser llamado').first().json.archivos.map(a => ({ path: a.ruta, mode: '100644', type: 'blob', content: a.contenido })) }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "h4",
+      "name": "Crear commit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{ $env.TERMOMETRO_REPO }}/git/commits",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: $('Al ser llamado').first().json.mensaje, tree: $json.sha, parents: [$('Leer commit actual').first().json.sha] }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "h5",
+      "name": "Mover rama al commit",
+      "notes": "force: false → si la rama cambió mientras tanto, GitHub rechaza (422) en vez de pisar commits ajenos.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.github.com/repos/{{ $env.TERMOMETRO_REPO }}/git/refs/heads/{{ $env.TERMOMETRO_RAMA }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sha: $('Crear commit').first().json.sha, force: false }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "s1",
+      "name": "Return",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "ok",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "a2",
+              "name": "commit",
+              "type": "string",
+              "value": "={{ $('Crear commit').first().json.sha }}"
+            },
+            {
+              "id": "a3",
+              "name": "url",
+              "type": "string",
+              "value": "={{ $('Crear commit').first().json.html_url }}"
+            },
+            {
+              "id": "a4",
+              "name": "archivos",
+              "type": "number",
+              "value": "={{ $('Al ser llamado').first().json.archivos.length }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Al ser llamado": {
+      "main": [
+        [
+          {
+            "node": "Leer rama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer rama": {
+      "main": [
+        [
+          {
+            "node": "Leer commit actual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer commit actual": {
+      "main": [
+        [
+          {
+            "node": "Crear tree",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear tree": {
+      "main": [
+        [
+          {
+            "node": "Crear commit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear commit": {
+      "main": [
+        [
+          {
+            "node": "Mover rama al commit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mover rama al commit": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": true,
+    "executionOrder": "v1"
+  }
+}

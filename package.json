@@ -9,7 +9,8 @@
   },
   "scripts": {
     "validar": "tsx scripts/validar-datos.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "exportar-workflows": "tsx scripts/exportar-workflows.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

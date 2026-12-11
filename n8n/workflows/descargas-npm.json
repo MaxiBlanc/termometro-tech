@@ -1,0 +1,84 @@
+{
+  "id": "NCfpomW63sbYkd9z",
+  "name": "Termómetro · Descargas npm",
+  "nodes": [
+    {
+      "id": "st1",
+      "name": "Contrato",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 220,
+        "content": "## Sub-workflow: descargas diarias de npm\n**Entrada:** `paquetes` (array de nombres npm), `desde` y `hasta` (AAAA-MM-DD, inclusive, máx. 365 días).\n**Salida:** `{ desde, hasta, descargas: { paquete: [{ day, downloads }] }, errores: [{ paquete, mensaje }] }`.\n\nNo corta si un paquete falla: lo informa en `errores` y decide quien llama (la carga inicial aborta; el semanal sigue con los demás)."
+      }
+    },
+    {
+      "id": "t1",
+      "name": "Al ser llamado",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "paquetes",
+              "type": "array"
+            },
+            {
+              "name": "desde",
+              "type": "string"
+            },
+            {
+              "name": "hasta",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "k1",
+      "name": "Consultar npm",
+      "notesInFlow": true,
+      "notes": "Why Code: HTTP Request no puede agrupar paquetes en consultas múltiples ni esperar más de 5 s entre reintentos; npm limita ráfagas (429) y a veces pide esperar más.",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Trae de npm las descargas diarias de cada paquete entre `desde` y `hasta`.\n// - Paquetes sin scope: en bloques de hasta 128 por consulta (lo permite la API).\n// - Paquetes con scope (@org/x): de a uno (la API no los acepta en bloque).\n// - Ante 429 o errores 5xx reintenta con espera creciente, respetando retry-after.\n// Si un paquete falla no corta: lo informa en `errores` y decide quien llama.\nconst { paquetes, desde, hasta } = $input.first().json;\n\nconst BASE = 'https://api.npmjs.org/downloads/range';\nconst TAMANO_BLOQUE = 128;\nconst PAUSA_ENTRE_CONSULTAS_MS = 1000;\nconst MAX_INTENTOS = 5;\n\nconst esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nconst consultar = async (ruta) => {\n  for (let intento = 1; ; intento++) {\n    try {\n      return await this.helpers.httpRequest({ url: `${BASE}/${desde}:${hasta}/${ruta}`, json: true });\n    } catch (error) {\n      const estado = Number(error.httpCode ?? error.response?.status ?? error.statusCode);\n      const reintentable = Number.isNaN(estado) || estado === 429 || estado >= 500;\n      if (!reintentable || intento === MAX_INTENTOS) throw error;\n      const retryAfter = Number(error.response?.headers?.['retry-after']);\n      // Espera: lo que pida npm, o 5 s, 10 s, 20 s, 40 s.\n      await esperar(retryAfter > 0 ? retryAfter * 1000 : 5000 * 2 ** (intento - 1));\n    }\n  }\n};\n\nconst sinScope = paquetes.filter((p) => !p.startsWith('@'));\nconst conScope = paquetes.filter((p) => p.startsWith('@'));\nconst grupos = [];\nfor (let i = 0; i < sinScope.length; i += TAMANO_BLOQUE) grupos.push(sinScope.slice(i, i + TAMANO_BLOQUE));\nfor (const paquete of conScope) grupos.push([paquete]);\n\nconst descargas = {};\nconst errores = [];\nfor (const [n, grupo] of grupos.entries()) {\n  if (n > 0) await esperar(PAUSA_ENTRE_CONSULTAS_MS);\n  try {\n    const respuesta = await consultar(grupo.join(','));\n    // Con un paquete npm responde { package, downloads }; con varios, { [paquete]: {...} | null }.\n    const porPaquete = grupo.length === 1 ? { [grupo[0]]: respuesta } : respuesta;\n    for (const paquete of grupo) {\n      const datos = porPaquete?.[paquete];\n      if (Array.isArray(datos?.downloads)) descargas[paquete] = datos.downloads;\n      else errores.push({ paquete, mensaje: 'npm no devolvió datos (¿el paquete existe?)' });\n    }\n  } catch (error) {\n    const mensaje = `${error.httpCode ?? ''} ${error.message}`.trim();\n    for (const paquete of grupo) errores.push({ paquete, mensaje });\n  }\n}\n\nreturn [{ json: { desde, hasta, descargas, errores } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Al ser llamado": {
+      "main": [
+        [
+          {
+            "node": "Consultar npm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": true,
+    "executionOrder": "v1"
+  }
+}

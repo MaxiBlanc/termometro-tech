@@ -1,0 +1,334 @@
+{
+  "id": "GOXVtMiwDhMbw0y3",
+  "name": "Termómetro · Carga inicial del historial",
+  "nodes": [
+    {
+      "id": "st1",
+      "name": "Qué hace",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -280
+      ],
+      "parameters": {
+        "width": 900,
+        "height": 240,
+        "content": "## Carga inicial del historial (se ejecuta UNA sola vez)\nTrae de npm las descargas diarias del último año de cada tecnología de `data/tecnologias.json` (sub-workflow *Descargas npm*), las agrupa en semanas de viernes a jueves y sube `data/historial.json` en un commit (sub-workflow *Subir archivos a GitHub*).\n\n- Carga las **52 semanas cerradas anteriores** a la actual. La semana actual la agrega el workflow semanal.\n- Las estrellas quedan en `null`: GitHub no da historial de estrellas, se acumulan semana a semana.\n- Si npm falla para alguna tecnología, el workflow se detiene **sin subir nada**: es mejor reintentar que publicar un historial incompleto.\n- ⚠ Volver a ejecutarlo **pisa** `data/historial.json`."
+      }
+    },
+    {
+      "id": "m1",
+      "name": "Ejecutar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c1",
+      "name": "Config",
+      "notes": "Semanas = viernes. ($today.weekday + 2) % 7 = días desde el último viernes.",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c-a",
+              "name": "cantidadSemanas",
+              "type": "number",
+              "value": 52
+            },
+            {
+              "id": "c-b",
+              "name": "semanaInicial",
+              "type": "string",
+              "value": "={{ $today.minus({ days: ($today.weekday + 2) % 7 + 7 * 52 }).toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "id": "c-c",
+              "name": "semanaFinal",
+              "type": "string",
+              "value": "={{ $today.minus({ days: ($today.weekday + 2) % 7 + 7 }).toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "id": "c-d",
+              "name": "desde",
+              "type": "string",
+              "value": "={{ $today.minus({ days: ($today.weekday + 2) % 7 + 7 * 53 }).toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "id": "c-e",
+              "name": "hasta",
+              "type": "string",
+              "value": "={{ $today.minus({ days: ($today.weekday + 2) % 7 + 8 }).toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "g1",
+      "name": "Leer tecnologías",
+      "notes": "Why HTTP: el nodo GitHub devuelve el archivo en base64; con Accept raw la API devuelve el JSON directo.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/{{ $env.TERMOMETRO_REPO }}/contents/data/tecnologias.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ref",
+              "value": "={{ $env.TERMOMETRO_RAMA }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.raw+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "k1",
+      "name": "Armar historial",
+      "notesInFlow": true,
+      "notes": "Why Code: Summarize no agrupa por semana viernes-jueves ni arma la estructura de historial.json; reemplaza una cadena de Split Out + Date & Time + Summarize + Aggregate.",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Agrupa las descargas diarias de npm en semanas (viernes a jueves)\n// y arma el contenido de data/historial.json.\nconst config = $('Config').first().json;\nconst tecnologias = $('Leer tecnologías').first().json.tecnologias;\nconst { descargas, errores } = $input.first().json;\n\n// En la carga inicial no se publica un historial incompleto: mejor reintentar.\nif (errores.length > 0) {\n  throw new Error(`npm falló para: ${errores.map((e) => `${e.paquete} (${e.mensaje})`).join('; ')}`);\n}\n\nconst DIA = 86_400_000;\nconst ms = (fecha) => Date.parse(`${fecha}T00:00:00Z`);\nconst aFecha = (tiempo) => new Date(tiempo).toISOString().slice(0, 10);\n\n// semanas[i] es el viernes que cierra la semana i (mide de semanas[i]-7 a semanas[i]-1).\nconst semanas = Array.from({ length: config.cantidadSemanas }, (_, i) => aFecha(ms(config.semanaInicial) + i * 7 * DIA));\n\nconst series = {};\nfor (const tecnologia of tecnologias) {\n  const sumas = semanas.map(() => 0);\n  const diasContados = semanas.map(() => 0);\n  for (const { day, downloads } of descargas[tecnologia.npm]) {\n    const i = Math.floor((ms(day) - ms(config.desde)) / (7 * DIA));\n    if (i >= 0 && i < semanas.length) {\n      sumas[i] += downloads;\n      diasContados[i] += 1;\n    }\n  }\n  series[tecnologia.id] = {\n    // Una semana incompleta no se compara con las demás: queda como \"sin dato\".\n    descargas: sumas.map((suma, i) => (diasContados[i] === 7 ? suma : null)),\n    // GitHub no tiene historial de estrellas: se acumula desde la primera semana real.\n    estrellas: semanas.map(() => null),\n  };\n}\n\n// Una línea por tecnología: el archivo queda legible y los diffs semanales, claros.\nconst lineas = Object.entries(series).map(([id, serie]) => `    ${JSON.stringify(id)}: ${JSON.stringify(serie)}`);\nconst contenido = `{\\n  \"semanas\": ${JSON.stringify(semanas)},\\n  \"series\": {\\n${lineas.join(',\\n')}\\n  }\\n}\\n`;\n\nreturn [{ json: { contenido, tecnologias: lineas.length, semanas: semanas.length, primera: semanas[0], ultima: semanas.at(-1) } }];"
+      }
+    },
+    {
+      "id": "e1",
+      "name": "Subir a GitHub",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "W7xu7iPuOqVinDGM"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "archivos": "={{ [{ ruta: 'data/historial.json', contenido: $json.contenido }] }}",
+            "mensaje": "=Carga inicial del historial: {{ $json.semanas }} semanas ({{ $json.primera }} a {{ $json.ultima }})"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "archivos",
+              "displayName": "archivos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array",
+              "removed": false
+            },
+            {
+              "id": "mensaje",
+              "displayName": "mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "e0",
+      "name": "Descargas npm (1 año)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "NCfpomW63sbYkd9z"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "paquetes": "={{ $json.tecnologias.map(t => t.npm) }}",
+            "desde": "={{ $('Config').first().json.desde }}",
+            "hasta": "={{ $('Config').first().json.hasta }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "paquetes",
+              "displayName": "paquetes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array",
+              "removed": false
+            },
+            {
+              "id": "desde",
+              "displayName": "desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "hasta",
+              "displayName": "hasta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ejecutar a mano": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Leer tecnologías",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar historial": {
+      "main": [
+        [
+          {
+            "node": "Subir a GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer tecnologías": {
+      "main": [
+        [
+          {
+            "node": "Descargas npm (1 año)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargas npm (1 año)": {
+      "main": [
+        [
+          {
+            "node": "Armar historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": true,
+    "executionOrder": "v1"
+  }
+}
