@@ -64,6 +64,14 @@ npm run typecheck
 
 En desarrollo, Vite sirve `data/` en `/data/`; al compilar la copia a `dist/data/`. La web valida cada JSON con los mismos esquemas de zod antes de mostrarlo.
 
+### Publicación (GitHub Actions + GitHub Pages)
+
+El workflow [`.github/workflows/publicar.yml`](.github/workflows/publicar.yml) corre en cada push a `main` (incluido el commit semanal de n8n): valida los datos, revisa los tipos, compila y publica en GitHub Pages. En los pull requests solo valida y compila.
+
+Si los datos no pasan la validación, el workflow falla y queda publicada la versión anterior, que funciona.
+
+Para activarlo en un fork: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Si el repo no se llama `termometro-tech`, cambiá `base` en [`vite.config.ts`](vite.config.ts) y el `basename` sale solo de ahí.
+
 ### n8n (la automatización)
 
 ```bash

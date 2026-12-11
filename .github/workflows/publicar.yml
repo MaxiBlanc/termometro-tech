@@ -1,0 +1,70 @@
+# Valida los datos, compila la web y la publica en GitHub Pages.
+#
+# Corre cuando:
+# - hay un push a main (por ejemplo, el commit semanal de n8n "Datos semana AAAA-MM-DD"),
+# - se abre un pull request (solo valida y compila, no publica),
+# - se ejecuta a mano desde la pestaña Actions.
+name: Publicar web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Si llegan dos pushes seguidos, se publica solo el último; no se cancela una publicación a medias.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+# Por defecto, solo lectura. El job de publicación pide los permisos que necesita.
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    name: Validar y compilar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # Si n8n publicó datos con un formato roto, el workflow falla acá y la web
+      # publicada sigue siendo la anterior (que funciona).
+      - name: Validar datos
+        run: npm run validar
+
+      - name: Revisar tipos
+        run: npm run typecheck
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Guardar la web compilada
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publicar:
+    name: Publicar en GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: despliegue
+        uses: actions/deploy-pages@v4
