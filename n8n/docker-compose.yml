@@ -1,0 +1,50 @@
+# n8n para Termómetro Tech.
+#
+# Uso (desde esta carpeta):
+#   cp .env.example .env      # y completá los valores
+#   docker compose up -d
+#   → http://localhost:5678
+#
+# Los secretos (token de GitHub, clave de Gemini) NO van acá ni en el .env:
+# se cargan en las credenciales de n8n. Ver docs/guia-credenciales.md.
+
+name: termometro-tech
+
+services:
+  n8n:
+    # Versión fija a propósito: con "latest", una actualización podría romper el
+    # workflow sin aviso. Para actualizar, cambiá el número y probá el workflow a mano.
+    image: docker.n8n.io/n8nio/n8n:2.48.7
+    container_name: n8n
+    # Arranca solo cuando arranca Docker Desktop. Junto con la opción de "ejecución
+    # perdida" del Schedule Trigger, esto cubre los viernes con la compu apagada.
+    restart: unless-stopped
+    ports:
+      # Solo accesible desde esta compu, no desde la red local.
+      - "127.0.0.1:5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=${ZONA_HORARIA:-America/Argentina/Buenos_Aires}
+      - TZ=${ZONA_HORARIA:-America/Argentina/Buenos_Aires}
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_DIAGNOSTICS_ENABLED=false
+      # Permite leer $env.TERMOMETRO_* desde el workflow (por defecto n8n lo bloquea).
+      # Es seguro acá porque esta instancia es local y su entorno no tiene secretos:
+      # no agregues claves a estas variables.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # Configuración del proyecto (no secreta), leída por el nodo "Config" del workflow.
+      - TERMOMETRO_REPO=${TERMOMETRO_REPO:?Definí TERMOMETRO_REPO en n8n/.env (formato usuario/repo)}
+      - TERMOMETRO_RAMA=${TERMOMETRO_RAMA:-main}
+      - TERMOMETRO_MODELO_GEMINI=${TERMOMETRO_MODELO_GEMINI:-gemini-3.5-flash-lite}
+    volumes:
+      # Acá viven los workflows, las credenciales (cifradas) y el historial de ejecuciones.
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
+    # Nombre configurable para poder reutilizar un volumen de n8n que ya exista.
+    name: ${N8N_VOLUMEN:-termometro-tech_n8n_data}

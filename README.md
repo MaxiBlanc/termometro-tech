@@ -51,6 +51,20 @@ npm install
 npm run validar
 ```
 
+## Cómo correrlo
+
+### n8n (la automatización)
+
+```bash
+cd n8n
+cp .env.example .env    # completá TERMOMETRO_REPO y el resto
+docker compose up -d    # → http://localhost:5678
+```
+
+Después creá el token de GitHub y la clave de Gemini y cargalos en n8n siguiendo la **[guía de credenciales](docs/guia-credenciales.md)**.
+
+La versión de n8n está fijada en el `docker-compose.yml` para que una actualización no rompa el workflow sin aviso.
+
 ## Cómo agregar o quitar una tecnología
 
 Editá solo [`data/tecnologias.json`](data/tecnologias.json):
