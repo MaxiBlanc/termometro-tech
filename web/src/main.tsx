@@ -9,7 +9,8 @@ import { Layout } from './componentes/Layout';
 import { Inicio } from './paginas/Inicio';
 import { Rankings } from './paginas/Rankings';
 import { Comparar } from './paginas/Comparar';
-import { ComoFunciona, ErrorDeRuta, NoEncontrada } from './paginas/Secciones';
+import { ComoFunciona } from './paginas/ComoFunciona';
+import { ErrorDeRuta, NoEncontrada } from './paginas/Secciones';
 import { Tecnologia } from './paginas/Tecnologia';
 
 const router = createBrowserRouter(

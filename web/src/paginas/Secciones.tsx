@@ -1,14 +1,7 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import estilos from './Pagina.module.css';
 
-/*
- * Páginas base. Cada una se completa en el paso 6; por ahora solo fijan la ruta y el título,
- * para probar la navegación, el tema y la carga de datos de punta a punta.
- */
-
-export function ComoFunciona() {
-  return <Base titulo="Cómo funciona" bajada="De las APIs de npm y GitHub a esta página, sin servidor ni base de datos." />;
-}
+/* Páginas de error: ruta inexistente y fallo inesperado al mostrar una página. */
 
 export function NoEncontrada() {
   return (
@@ -32,15 +25,6 @@ export function ErrorDeRuta() {
       <p>
         Probá <a href=".">recargar</a> o volvé al <Link to="/">inicio</Link>.
       </p>
-    </section>
-  );
-}
-
-function Base({ titulo, bajada }: { titulo: string; bajada: string }) {
-  return (
-    <section className={estilos.seccion}>
-      <h1>{titulo}</h1>
-      <p className={estilos.bajada}>{bajada}</p>
     </section>
   );
 }

@@ -1,0 +1,210 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.encabezado {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.bajada {
+  color: var(--tinta-suave);
+  font-size: var(--texto-medio);
+}
+
+.seccion {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.seccion h2 {
+  font-size: var(--texto-medio);
+}
+
+/*
+ * Diagrama: tres fuentes que entran a n8n y una cadena de pasos hasta el navegador.
+ * En escritorio va de izquierda a derecha; en celular, de arriba a abajo.
+ */
+.diagrama {
+  display: grid;
+  grid-template-columns: 10rem 1.5rem 1fr;
+  align-items: stretch;
+}
+
+.fuentes,
+.pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fuentes {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.fuente {
+  display: grid;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px dashed var(--neutro);
+  border-radius: var(--radio);
+  font-size: var(--texto-chico);
+}
+
+.fuente span {
+  color: var(--tinta-suave);
+}
+
+/* Corchete que junta las tres fuentes y apunta al primer paso. */
+.union {
+  position: relative;
+  margin: var(--espacio-4) 0;
+  border: 2px solid var(--neutro);
+  border-left: 0;
+  border-radius: 0 var(--radio) var(--radio) 0;
+}
+
+.union::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1px);
+  right: calc(-1 * var(--espacio-3) - 2px);
+  width: var(--espacio-3);
+  height: 2px;
+  background: var(--neutro);
+}
+
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--espacio-6);
+  margin-left: var(--espacio-3);
+}
+
+.paso {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-1);
+  padding: var(--espacio-4);
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  font-size: var(--texto-chico);
+}
+
+.paso strong {
+  font-size: var(--texto);
+}
+
+.paso > span:last-child {
+  color: var(--tinta-suave);
+}
+
+/* Flecha entre pasos. */
+.paso + .paso::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--espacio-6));
+  width: var(--espacio-6);
+  height: 2px;
+  background: var(--neutro);
+}
+
+.paso + .paso::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  left: -9px;
+  border: 5px solid transparent;
+  border-left: 6px solid var(--neutro);
+}
+
+.numero {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: var(--espacio-1);
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--fondo);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.definiciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-6) var(--espacio-12);
+  margin: 0;
+}
+
+.definiciones dt {
+  font-weight: 600;
+}
+
+.definiciones dd {
+  margin: var(--espacio-1) 0 0;
+  color: var(--tinta-suave);
+}
+
+.limites {
+  display: grid;
+  gap: var(--espacio-3);
+  max-width: 68ch;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+@media (max-width: 60rem) {
+  .diagrama {
+    grid-template-columns: 1fr;
+  }
+
+  .fuentes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .union {
+    height: 1.5rem;
+    margin: 0 var(--espacio-8);
+    border: 2px solid var(--neutro);
+    border-top: 0;
+    border-radius: 0 0 var(--radio) var(--radio);
+  }
+
+  .union::after {
+    top: 100%;
+    right: auto;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: var(--espacio-3);
+  }
+
+  .pasos {
+    grid-template-columns: 1fr;
+    gap: var(--espacio-6);
+    margin: var(--espacio-3) 0 0;
+  }
+
+  .paso + .paso::before {
+    top: calc(-1 * var(--espacio-6));
+    left: 50%;
+    width: 2px;
+    height: var(--espacio-6);
+  }
+
+  .paso + .paso::after {
+    top: -9px;
+    left: calc(50% - 4px);
+    border: 5px solid transparent;
+    border-top: 6px solid var(--neutro);
+  }
+
+  .definiciones {
+    grid-template-columns: 1fr;
+  }
+}
