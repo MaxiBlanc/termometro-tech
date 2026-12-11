@@ -1,0 +1,123 @@
+.pagina {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 0 var(--espacio-6);
+}
+
+.saltar {
+  position: absolute;
+  left: var(--espacio-4);
+  top: -3rem;
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--tinta);
+  color: var(--fondo);
+}
+
+.saltar:focus {
+  top: var(--espacio-2);
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-8);
+  padding: var(--espacio-6) 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  font-weight: 700;
+  font-size: var(--texto-medio);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.logo {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+.nav {
+  display: flex;
+  gap: var(--espacio-6);
+  margin-right: auto;
+}
+
+.nav a {
+  padding: var(--espacio-1) 0;
+  color: var(--tinta-suave);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.nav a:hover {
+  color: var(--tinta);
+}
+
+.nav a.activo {
+  color: var(--tinta);
+  border-bottom-color: var(--calor);
+}
+
+.tema {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tema:hover {
+  background: var(--superficie);
+}
+
+.contenido {
+  padding: var(--espacio-12) 0 var(--espacio-16);
+}
+
+.pie {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-8) 0 var(--espacio-12);
+  border-top: 1px solid var(--linea);
+  font-size: var(--texto-chico);
+  color: var(--tinta-suave);
+}
+
+/* En pantallas angostas la navegación pasa a una segunda fila con scroll horizontal. */
+@media (max-width: 46rem) {
+  .pagina {
+    padding: 0 var(--espacio-4);
+  }
+
+  .encabezado {
+    flex-wrap: wrap;
+    gap: var(--espacio-4);
+    justify-content: space-between;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-right: 0;
+    overflow-x: auto;
+    gap: var(--espacio-4);
+  }
+
+  .nav a {
+    white-space: nowrap;
+  }
+
+  .contenido {
+    padding-top: var(--espacio-8);
+  }
+}

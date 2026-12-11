@@ -53,6 +53,17 @@ npm run validar
 
 ## Cómo correrlo
 
+### La web
+
+```bash
+npm install
+npm run dev        # http://localhost:5173, con los datos de data/
+npm run build      # genera dist/ (incluye data/ y 404.html para GitHub Pages)
+npm run typecheck
+```
+
+En desarrollo, Vite sirve `data/` en `/data/`; al compilar la copia a `dist/data/`. La web valida cada JSON con los mismos esquemas de zod antes de mostrarlo.
+
 ### n8n (la automatización)
 
 ```bash

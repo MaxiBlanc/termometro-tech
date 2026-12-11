@@ -1,0 +1,10 @@
+/* Estilos compartidos por todas las páginas. */
+.seccion {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.bajada {
+  color: var(--tinta-suave);
+  font-size: var(--texto-medio);
+}

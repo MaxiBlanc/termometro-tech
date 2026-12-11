@@ -1,0 +1,56 @@
+/*
+ * Tokens de diseño: colores, tipografía y espaciado.
+ * Todo el CSS usa estas variables, así el modo oscuro es solo cambiar valores acá.
+ *
+ * Idea: un instrumento de medición. Fondo frío y sobrio, y el color reservado
+ * para lo que significa algo: frío (azul) = cae, calor (rojo) = crece.
+ */
+:root {
+  --fuente: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+
+  /* Escala tipográfica (razón 1,25 sobre 17 px). */
+  --texto-chico: 0.8rem;
+  --texto: 1rem;
+  --texto-medio: 1.25rem;
+  --titulo-3: 1.5625rem;
+  --titulo-2: 1.95rem;
+  --titulo-1: clamp(2.2rem, 1.6rem + 2.4vw, 3.05rem);
+
+  /* Espaciado (múltiplos de 4 px). */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --espacio-12: 3rem;
+  --espacio-16: 4rem;
+
+  --ancho-max: 72rem;
+  --radio: 6px;
+}
+
+:root,
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --fondo: #edf0f3;
+  --superficie: #f8f9fb;
+  --tinta: #18202b;
+  --tinta-suave: #556170;
+  --linea: #d3d9e0;
+  --frio: #2563c9;
+  --neutro: #8d96a3;
+  --calor: #d9481f;
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --fondo: #0f1620;
+  --superficie: #161f2b;
+  --tinta: #e4e9ef;
+  --tinta-suave: #93a0b0;
+  --linea: #263241;
+  --frio: #5b93f0;
+  --neutro: #6b7686;
+  --calor: #f26a3d;
+}

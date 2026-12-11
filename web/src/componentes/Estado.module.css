@@ -1,0 +1,17 @@
+.cargando {
+  padding: var(--espacio-12) 0;
+  color: var(--tinta-suave);
+}
+
+.error {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: var(--espacio-8) 0;
+  padding: var(--espacio-4) var(--espacio-6);
+  border-left: 3px solid var(--calor);
+  background: var(--superficie);
+}
+
+.ayuda {
+  color: var(--tinta-suave);
+}

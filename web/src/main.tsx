@@ -1,0 +1,38 @@
+import '@fontsource-variable/schibsted-grotesk';
+import './estilos/tokens.css';
+import './estilos/base.css';
+
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { Layout } from './componentes/Layout';
+import { Inicio } from './paginas/Inicio';
+import { ComoFunciona, Comparar, ErrorDeRuta, NoEncontrada, Rankings, Tecnologia } from './paginas/Secciones';
+
+const router = createBrowserRouter(
+  [
+    {
+      element: <Layout />,
+      errorElement: <ErrorDeRuta />,
+      children: [
+        { index: true, element: <Inicio /> },
+        { path: 'rankings', element: <Rankings /> },
+        { path: 'comparar', element: <Comparar /> },
+        { path: 'tecnologia/:id', element: <Tecnologia /> },
+        { path: 'como-funciona', element: <ComoFunciona /> },
+        { path: '*', element: <NoEncontrada /> },
+      ],
+    },
+  ],
+  // En GitHub Pages la app vive en /termometro-tech/; en desarrollo, en /.
+  { basename: import.meta.env.BASE_URL },
+);
+
+const raiz = document.getElementById('raiz');
+if (!raiz) throw new Error('Falta el elemento #raiz en index.html');
+
+createRoot(raiz).render(
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>,
+);
