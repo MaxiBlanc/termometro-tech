@@ -1,0 +1,144 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-8);
+}
+
+.encabezado {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.bajada {
+  color: var(--tinta-suave);
+  font-size: var(--texto-medio);
+}
+
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.categoria {
+  padding: var(--espacio-1) var(--espacio-3);
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+
+.categoria:hover {
+  color: var(--tinta);
+  border-color: var(--neutro);
+}
+
+.categoria[aria-pressed='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--fondo);
+}
+
+/* En pantallas angostas la tabla se desplaza de costado en vez de romper el diseño. */
+.marcoTabla {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-3) var(--espacio-3);
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.tabla thead th {
+  font-size: var(--texto-chico);
+  font-weight: 550;
+  color: var(--tinta-suave);
+  vertical-align: bottom;
+  border-bottom-color: var(--neutro);
+}
+
+.tabla tbody tr:hover {
+  background: var(--superficie);
+}
+
+.posicion {
+  width: 2.5rem;
+  color: var(--tinta-suave);
+}
+
+.nombre {
+  font-weight: 550;
+}
+
+.nombre a {
+  text-decoration: none;
+}
+
+.nombre a:hover {
+  text-decoration: underline;
+}
+
+.deCategoria {
+  display: block;
+  font-size: var(--texto-chico);
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+
+.tabla .numero {
+  text-align: right;
+}
+
+.conBarra {
+  display: inline-grid;
+  grid-template-columns: 6rem auto;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+/* Barra proporcional a las descargas: permite comparar tamaños de un vistazo. */
+.barra {
+  justify-self: end;
+  height: 6px;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--neutro);
+}
+
+.ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+.ordenar:hover {
+  color: var(--tinta);
+}
+
+.indicador {
+  font-size: 0.65em;
+  visibility: hidden;
+}
+
+.ordenar[data-activo='true'] {
+  color: var(--tinta);
+}
+
+.ordenar[data-activo='true'] .indicador {
+  visibility: visible;
+}

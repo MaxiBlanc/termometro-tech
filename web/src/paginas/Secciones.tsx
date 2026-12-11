@@ -6,10 +6,6 @@ import estilos from './Pagina.module.css';
  * para probar la navegación, el tema y la carga de datos de punta a punta.
  */
 
-export function Rankings() {
-  return <Base titulo="Rankings" bajada="Las tecnologías de cada categoría, ordenadas por descargas, estrellas o crecimiento." />;
-}
-
 export function Comparar() {
   return <Base titulo="Comparar" bajada="Elegí dos o más tecnologías y mirá sus curvas lado a lado." />;
 }

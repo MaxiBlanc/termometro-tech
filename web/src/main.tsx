@@ -7,7 +7,8 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Layout } from './componentes/Layout';
 import { Inicio } from './paginas/Inicio';
-import { ComoFunciona, Comparar, ErrorDeRuta, NoEncontrada, Rankings, Tecnologia } from './paginas/Secciones';
+import { Rankings } from './paginas/Rankings';
+import { ComoFunciona, Comparar, ErrorDeRuta, NoEncontrada, Tecnologia } from './paginas/Secciones';
 
 const router = createBrowserRouter(
   [
