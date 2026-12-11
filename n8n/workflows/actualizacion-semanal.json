@@ -1,0 +1,828 @@
+{
+  "id": "TermSemanal00001",
+  "name": "Termómetro · Actualización semanal",
+  "nodes": [
+    {
+      "id": "nota",
+      "name": "Qué hace",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -360
+      ],
+      "parameters": {
+        "width": 1100,
+        "height": 300,
+        "content": "## Actualización semanal de Termómetro Tech\nCorre **los viernes a las 12:00** (zona de n8n). Si la compu estaba apagada, corre apenas n8n arranca (*If Execution Is Missed → Run the Most Recent Missed Execution*). También se puede ejecutar a mano.\n\n1. Calcula la semana (viernes) y se fija si `data/semanas/<viernes>.json` ya existe: si existe, termina sin hacer nada.\n2. Lee `tecnologias.json` e `historial.json` del repo.\n3. npm: versión publicada + descargas de las últimas 52 semanas (sub-workflow *Descargas npm*). GitHub: una sola consulta GraphQL para todos los repos.\n4. *Calcular semana*: completa el historial, métricas, variaciones y destacados. Si una fuente falla para una tecnología, sigue con las demás y lo anota en `errores`.\n5. Gemini escribe el resumen (si falla, el resto se publica igual) y se suben 4 archivos en **un solo commit**: `Datos semana AAAA-MM-DD`."
+      }
+    },
+    {
+      "id": "cron",
+      "name": "Cada viernes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                5
+              ],
+              "triggerAtHour": 12,
+              "triggerAtMinute": 0
+            }
+          ]
+        },
+        "misfirePolicy": "coalesce_owner"
+      }
+    },
+    {
+      "id": "manual",
+      "name": "Ejecutar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "config",
+      "name": "Config",
+      "notes": "semana = último viernes (hoy si es viernes). ($today.weekday + 2) % 7 = días desde ese viernes.",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "semana",
+              "value": "={{ $today.minus({ days: ($today.weekday + 2) % 7 }).toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "desde7",
+              "value": "={{ $today.minus({ days: ($today.weekday + 2) % 7 + 7 }).toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "hasta",
+              "value": "={{ $today.minus({ days: ($today.weekday + 2) % 7 + 1 }).toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "desde",
+              "value": "={{ $today.minus({ days: ($today.weekday + 2) % 7 + 364 }).toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "hace30",
+              "value": "={{ $now.minus({ days: 30 }).toUTC().toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "modelo",
+              "value": "={{ $env.TERMOMETRO_MODELO_GEMINI }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "existe",
+      "name": "¿Ya existe la foto?",
+      "notes": "Why HTTP: el nodo GitHub corta con error si el archivo no existe; acá el 404 es la respuesta esperada.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/{{ $env.TERMOMETRO_REPO }}/contents/data/semanas/{{ $json.semana }}.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ref",
+              "value": "={{ $env.TERMOMETRO_RAMA }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "if404",
+      "name": "¿Falta la semana?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c404",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 404,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "if200",
+      "name": "¿Ya estaba?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c200",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "nada",
+      "name": "Ya estaba actualizada",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        340
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "raro",
+      "name": "Respuesta inesperada",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        520
+      ],
+      "parameters": {
+        "errorMessage": "=GitHub respondió {{ $json.statusCode }} al buscar la foto de la semana. Revisá el token y TERMOMETRO_REPO."
+      }
+    },
+    {
+      "id": "tecs",
+      "name": "Leer tecnologías",
+      "notes": "Why HTTP: el nodo GitHub devuelve el archivo en base64; con Accept raw la API devuelve el JSON directo.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        960,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/{{ $env.TERMOMETRO_REPO }}/contents/data/tecnologias.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ref",
+              "value": "={{ $env.TERMOMETRO_RAMA }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.raw+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "split",
+      "name": "Una por tecnología",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        100
+      ],
+      "parameters": {
+        "fieldToSplitOut": "tecnologias",
+        "options": {}
+      }
+    },
+    {
+      "id": "version",
+      "name": "Versión npm",
+      "notes": "Why HTTP: npm no tiene nodo propio. Si falla una, sigue con las demás (queda registrado en errores).",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1440,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://registry.npmjs.org/{{ $json.npm.replace('/', '%2F') }}/latest",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 6,
+              "batchInterval": 500
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hist",
+      "name": "Leer historial",
+      "notes": "Si falla con 404: falta data/historial.json → ejecutá primero la carga inicial.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        1680,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/{{ $env.TERMOMETRO_REPO }}/contents/data/historial.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ref",
+              "value": "={{ $env.TERMOMETRO_RAMA }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.raw+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "npm",
+      "name": "Descargas npm (52 semanas)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "executeOnce": true,
+      "position": [
+        1920,
+        100
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "NCfpomW63sbYkd9z"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "paquetes": "={{ $('Leer tecnologías').first().json.tecnologias.map(t => t.npm) }}",
+            "desde": "={{ $('Config').first().json.desde }}",
+            "hasta": "={{ $('Config').first().json.hasta }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "paquetes",
+              "displayName": "paquetes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array",
+              "removed": false
+            },
+            {
+              "id": "desde",
+              "displayName": "desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "hasta",
+              "displayName": "hasta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "gh",
+      "name": "Datos GitHub",
+      "notes": "Why HTTP: el nodo GitHub no hace GraphQL. Una sola consulta con alias trae los 36 repos y separa issues de PRs (REST los mezcla).",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        2160,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/graphql",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: 'query($desde: GitTimestamp!) { ' + $('Leer tecnologías').first().json.tecnologias.map((t, i) => 'r' + i + ': repository(owner: \"' + t.github.split('/')[0] + '\", name: \"' + t.github.split('/')[1] + '\") { ...Datos }').join(' ') + ' } fragment Datos on Repository { stargazerCount forkCount isArchived pushedAt issues(states: OPEN) { totalCount } pullRequests(states: OPEN) { totalCount } latestRelease { publishedAt } defaultBranchRef { target { ... on Commit { history(since: $desde) { totalCount } } } } }', variables: { desde: $('Config').first().json.hace30 } }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "eSYsShi5UVDaf1gh",
+          "name": "GitHub - Termómetro"
+        }
+      }
+    },
+    {
+      "id": "calc",
+      "name": "Calcular semana",
+      "notesInFlow": true,
+      "notes": "Why Code: combina 5 fuentes, extiende series semana a semana y calcula variaciones; no hay nodo nativo que agrupe por semana viernes-jueves.",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Calcula la semana: extiende el historial, arma las métricas de cada tecnología,\n// las variaciones, los destacados y el texto que se le pasa a Gemini.\nconst DIA = 86_400_000;\nconst ms = (fecha) => Date.parse(`${fecha}T00:00:00Z`);\nconst aFecha = (tiempo) => new Date(tiempo).toISOString().slice(0, 10);\nconst sumarDias = (fecha, dias) => aFecha(ms(fecha) + dias * DIA);\n\nconst config = $('Config').first().json;\nconst semana = config.semana;\nconst tecnologias = $('Leer tecnologías').first().json.tecnologias;\nconst versiones = $('Versión npm').all().map((item) => item.json);\nconst historialPrevio = $('Leer historial').first().json;\nconst npm = $('Descargas npm (52 semanas)').first().json;\nconst github = $('Datos GitHub').first().json;\n\nconst idPorPaquete = new Map(tecnologias.map((t) => [t.npm, t.id]));\nconst errores = npm.errores.map((e) => ({\n  id: idPorPaquete.get(e.paquete) ?? null,\n  fuente: 'npm',\n  mensaje: `${e.paquete}: ${e.mensaje}`,\n}));\n\n// 1. Semanas: las del historial más las que falten hasta la actual\n//    (si la compu estuvo apagada varias semanas, se completan acá).\nconst semanas = [...historialPrevio.semanas];\nif (semanas.at(-1) > semana) throw new Error(`El historial termina en ${semanas.at(-1)}, después de la semana ${semana}`);\nwhile (semanas.at(-1) < semana) semanas.push(sumarDias(semanas.at(-1), 7));\nconst total = semanas.length;\nconst actual = total - 1;\nconst indiceDeSemana = new Map(semanas.map((s, i) => [s, i]));\n\n// 2. Series: se copian y se alargan con null. Las tecnologías nuevas arrancan vacías.\nconst completar = (valores) => [...valores, ...Array(total - valores.length).fill(null)];\nconst series = {};\nfor (const [id, serie] of Object.entries(historialPrevio.series)) {\n  series[id] = { descargas: completar(serie.descargas), estrellas: completar(serie.estrellas) };\n}\nfor (const t of tecnologias) {\n  series[t.id] ??= { descargas: Array(total).fill(null), estrellas: Array(total).fill(null) };\n}\n\n// 3. Descargas de las últimas 52 semanas. Se recalculan todas (no solo la actual) para\n//    completar semanas perdidas y tecnologías nuevas, y tomar correcciones de npm.\n//    El día d pertenece a la semana del primer viernes posterior a d.\nconst viernesDeLaSemana = (dia) => {\n  const hastaElViernes = (5 - new Date(ms(dia)).getUTCDay() + 7) % 7 || 7;\n  return sumarDias(dia, hastaElViernes);\n};\nfor (const t of tecnologias) {\n  const dias = npm.descargas[t.npm];\n  if (!dias) continue; // npm falló para este paquete: se conserva lo que había\n  const sumas = new Map();\n  const diasContados = new Map();\n  for (const { day, downloads } of dias) {\n    const viernes = viernesDeLaSemana(day);\n    sumas.set(viernes, (sumas.get(viernes) ?? 0) + downloads);\n    diasContados.set(viernes, (diasContados.get(viernes) ?? 0) + 1);\n  }\n  for (const [viernes, suma] of sumas) {\n    const i = indiceDeSemana.get(viernes);\n    if (i !== undefined) series[t.id].descargas[i] = diasContados.get(viernes) === 7 ? suma : null;\n  }\n}\nconst sinSemanaCompleta = tecnologias.filter((t) => npm.descargas[t.npm] && series[t.id].descargas[actual] === null);\nif (sinSemanaCompleta.length > tecnologias.length / 2) {\n  throw new Error('npm todavía no publicó las descargas completas de la semana (falta el jueves). Volvé a ejecutar más tarde.');\n}\n\n// 4. Métricas de la semana (npm + GitHub). Un error en una tecnología no frena a las demás.\nconst metricas = {};\ntecnologias.forEach((t, i) => {\n  const repo = github.data?.[`r${i}`] ?? null;\n  if (!repo) {\n    const error = (github.errors ?? []).find((e) => e.path?.[0] === `r${i}`);\n    errores.push({ id: t.id, fuente: 'github', mensaje: error?.message ?? `GitHub no devolvió datos de ${t.github}` });\n  }\n  const version = versiones[i]?.version ?? null;\n  if (!version) errores.push({ id: t.id, fuente: 'npm', mensaje: `No se pudo leer la versión publicada de ${t.npm}` });\n\n  series[t.id].estrellas[actual] = repo?.stargazerCount ?? null;\n  metricas[t.id] = {\n    descargas: series[t.id].descargas[actual],\n    estrellas: repo?.stargazerCount ?? null,\n    forks: repo?.forkCount ?? null,\n    issuesAbiertos: repo?.issues?.totalCount ?? null,\n    prsAbiertos: repo?.pullRequests?.totalCount ?? null,\n    commits30d: repo?.defaultBranchRef?.target?.history?.totalCount ?? null,\n    version,\n    fechaRelease: repo?.latestRelease?.publishedAt ?? null,\n    ultimoPush: repo?.pushedAt ?? null,\n    archivado: repo?.isArchived ?? null,\n  };\n});\n\n// 5. Variaciones (proporciones: 0.052 = +5,2 %). Sin dato o base cero → null.\nconst variacion = (valor, base) => (valor != null && base ? Math.round((valor / base - 1) * 10_000) / 10_000 : null);\nconst rankings = {};\nfor (const t of tecnologias) {\n  const { descargas, estrellas } = series[t.id];\n  const ganadas = estrellas[actual] != null && estrellas[actual - 1] != null ? estrellas[actual] - estrellas[actual - 1] : null;\n  rankings[t.id] = {\n    ...metricas[t.id],\n    variacionSemanal: variacion(descargas[actual], descargas[actual - 1]),\n    variacionMensual: variacion(descargas[actual], descargas[actual - 4]),\n    estrellasGanadas: ganadas,\n  };\n}\n\n// 6. Destacados: los que más crecieron y cayeron contra 4 semanas atrás\n//    (la variación mensual es menos ruidosa que la semanal).\nconst conVariacion = Object.entries(rankings)\n  .filter(([, r]) => r.variacionMensual !== null)\n  .map(([id, r]) => ({ id, variacion: r.variacionMensual }));\nconst masCrecieron = conVariacion.filter((d) => d.variacion > 0).sort((a, b) => b.variacion - a.variacion).slice(0, 5);\nconst masCayeron = conVariacion.filter((d) => d.variacion < 0).sort((a, b) => a.variacion - b.variacion).slice(0, 5);\n\n// 7. Datos compactos para Gemini (no le mandamos todo: solo lo necesario para el resumen).\nconst nombre = new Map(tecnologias.map((t) => [t.id, t.nombre]));\nconst millones = (n) => `${(n / 1e6).toFixed(1).replace('.', ',')} M`;\nconst porcentaje = (v) => (v == null ? 's/d' : `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',')} %`);\nconst lineaDestacado = (d) => `- ${nombre.get(d.id)}: ${porcentaje(d.variacion)}`;\nconst categorias = $('Leer tecnologías').first().json.categorias;\nconst lineasCategorias = categorias.map((c) => {\n  const lideres = tecnologias\n    .filter((t) => t.categoria === c.id && rankings[t.id].descargas != null)\n    .sort((a, b) => rankings[b.id].descargas - rankings[a.id].descargas)\n    .slice(0, 3)\n    .map((t) => `${t.nombre} ${millones(rankings[t.id].descargas)} (${porcentaje(rankings[t.id].variacionMensual)} mensual)`);\n  return `- ${c.nombre}: ${lideres.join('; ')}`;\n});\nconst prompt = [\n  `Semana del ${config.desde7} al ${config.hasta} (descargas semanales de npm; variación mensual = contra 4 semanas atrás).`,\n  '',\n  'Más crecieron (variación mensual):',\n  ...(masCrecieron.length ? masCrecieron.map(lineaDestacado) : ['- ninguna']),\n  '',\n  'Más cayeron (variación mensual):',\n  ...(masCayeron.length ? masCayeron.map(lineaDestacado) : ['- ninguna']),\n  '',\n  'Líderes por categoría:',\n  ...lineasCategorias,\n].join('\\n');\n\nreturn [{ json: { semana, periodo: { desde: config.desde7, hasta: config.hasta }, semanas, series, metricas, rankings, masCrecieron, masCayeron, errores, prompt } }];\n"
+      }
+    },
+    {
+      "id": "gemini",
+      "name": "Resumen con Gemini",
+      "notes": "Si Gemini falla, el resto se publica igual (texto: null) y el error queda en la foto de la semana.",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "position": [
+        2640,
+        100
+      ],
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ 'models/' + $('Config').first().json.modelo }}"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.prompt }}",
+              "role": "user"
+            }
+          ]
+        },
+        "simplify": true,
+        "options": {
+          "systemMessage": "Sos el redactor de Termómetro Tech, un sitio público que muestra la popularidad de tecnologías de programación.\nEscribí el resumen de la semana en español neutro, claro y directo, para desarrolladores.\nReglas:\n- Entre 80 y 120 palabras en total, en 2 o 3 párrafos cortos.\n- Escribí números, porcentajes y fechas con cifras, igual que en los datos (por ejemplo: +24,9 %, 291,2 M de descargas, 4 al 10 de diciembre). Nunca los escribas con palabras.\n- No repitas todos los datos: elegí los 3 o 4 movimientos más interesantes.\n- Sin títulos, listas, markdown ni emojis: solo texto corrido.\n- Usá únicamente los datos que te paso. No inventes causas, lanzamientos ni noticias.\n- Una variación menor a 3 % es estabilidad, no un cambio.\n- Las descargas de npm miden adopción (incluyen CI y dependencias), no popularidad pura: no exageres.",
+          "temperature": 0.4
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PT9x5JGFba2A9bvs",
+          "name": "Gemini - Termómetro Tech"
+        }
+      }
+    },
+    {
+      "id": "armar",
+      "name": "Armar archivos",
+      "notesInFlow": true,
+      "notes": "Why Code: arma 4 archivos JSON con formatos distintos (historial en una línea por tecnología) para un solo commit.",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Junta el cálculo con el texto de Gemini y arma los 4 archivos del commit.\nconst calculo = $('Calcular semana').first().json;\nconst respuestaGemini = $input.first().json;\nconst modelo = $('Config').first().json.modelo;\n\n// El nodo de Gemini puede devolver el texto en distintos lugares según la versión.\nconst partes = respuestaGemini.content?.parts ?? respuestaGemini.candidates?.[0]?.content?.parts ?? [];\nconst texto = (partes.map((p) => p.text ?? '').join('') || respuestaGemini.text || '').trim() || null;\n\nconst errores = [...calculo.errores];\nif (!texto) {\n  const detalle = respuestaGemini.error?.message ?? respuestaGemini.error ?? 'no devolvió texto';\n  errores.push({ id: null, fuente: 'gemini', mensaje: `Gemini: ${String(detalle)}` });\n}\n\nconst generadoEn = new Date().toISOString();\nconst { semana } = calculo;\nconst comoJson = (objeto) => `${JSON.stringify(objeto, null, 2)}\\n`;\n\n// historial.json: una línea por tecnología, igual que la carga inicial (diffs legibles).\nconst lineas = Object.entries(calculo.series).map(([id, serie]) => `    ${JSON.stringify(id)}: ${JSON.stringify(serie)}`);\nconst historial = `{\\n  \"semanas\": ${JSON.stringify(calculo.semanas)},\\n  \"series\": {\\n${lineas.join(',\\n')}\\n  }\\n}\\n`;\n\nconst archivos = [\n  { ruta: `data/semanas/${semana}.json`, contenido: comoJson({ semana, periodo: calculo.periodo, generadoEn, datos: calculo.metricas, errores }) },\n  { ruta: 'data/historial.json', contenido: historial },\n  { ruta: 'data/rankings.json', contenido: comoJson({ semana, generadoEn, tecnologias: calculo.rankings }) },\n  {\n    ruta: 'data/resumen.json',\n    contenido: comoJson({ semana, generadoEn, modelo: texto ? modelo : null, texto, masCrecieron: calculo.masCrecieron, masCayeron: calculo.masCayeron }),\n  },\n];\n\nreturn [{ json: { semana, mensaje: `Datos semana ${semana}`, archivos, errores } }];\n"
+      }
+    },
+    {
+      "id": "subir",
+      "name": "Subir a GitHub",
+      "disabled": false,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3120,
+        100
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "W7xu7iPuOqVinDGM"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "archivos": "={{ $json.archivos }}",
+            "mensaje": "={{ $json.mensaje }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "archivos",
+              "displayName": "archivos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array",
+              "removed": false
+            },
+            {
+              "id": "mensaje",
+              "displayName": "mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cada viernes": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar a mano": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "¿Ya existe la foto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ya existe la foto?": {
+      "main": [
+        [
+          {
+            "node": "¿Falta la semana?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Falta la semana?": {
+      "main": [
+        [
+          {
+            "node": "Leer tecnologías",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Ya estaba?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ya estaba?": {
+      "main": [
+        [
+          {
+            "node": "Ya estaba actualizada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta inesperada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer tecnologías": {
+      "main": [
+        [
+          {
+            "node": "Una por tecnología",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una por tecnología": {
+      "main": [
+        [
+          {
+            "node": "Versión npm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Versión npm": {
+      "main": [
+        [
+          {
+            "node": "Leer historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer historial": {
+      "main": [
+        [
+          {
+            "node": "Descargas npm (52 semanas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargas npm (52 semanas)": {
+      "main": [
+        [
+          {
+            "node": "Datos GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos GitHub": {
+      "main": [
+        [
+          {
+            "node": "Calcular semana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular semana": {
+      "main": [
+        [
+          {
+            "node": "Resumen con Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen con Gemini": {
+      "main": [
+        [
+          {
+            "node": "Armar archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar archivos": {
+      "main": [
+        [
+          {
+            "node": "Subir a GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  }
+}

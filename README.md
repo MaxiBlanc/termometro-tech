@@ -74,6 +74,18 @@ Están exportados en [`n8n/workflows/`](n8n/workflows). Para usarlos en otra ins
 | `subir-archivos-a-github` | Sub-workflow: sube varios archivos al repo en **un solo commit** (Git Data API). |
 | `descargas-npm` | Sub-workflow: descargas diarias de npm, agrupando paquetes en una consulta y reintentando con espera creciente si npm limita (429). |
 | `carga-inicial-del-historial` | Se ejecuta **una vez**: carga 52 semanas de descargas en `data/historial.json`. |
+| `actualizacion-semanal` | **Viernes 12:00**: npm + GitHub (GraphQL) + resumen de Gemini → foto de la semana, historial, rankings y resumen en un commit `Datos semana AAAA-MM-DD`. |
+
+#### Cómo funciona la actualización semanal
+
+- **Semana:** se identifica por su viernes y mide los 7 días cerrados anteriores (viernes a jueves, UTC).
+- **Compu apagada:** el disparador tiene *If Execution Is Missed → Run the Most Recent Missed Execution*, así que corre apenas n8n arranca. Si pasaron varias semanas, el historial se completa solo (las descargas se recalculan para las últimas 52 semanas).
+- **Sin duplicados:** primero se fija si `data/semanas/<viernes>.json` ya existe. Si existe, termina sin hacer nada, así que ejecutarlo a mano dos veces es seguro.
+- **Errores parciales:** si npm, GitHub o Gemini fallan para una tecnología, sigue con las demás y lo anota en `errores` dentro de la foto de la semana. Si Gemini falla, la web simplemente no muestra el resumen.
+- **Datos de npm incompletos:** si npm todavía no publicó el jueves para la mayoría de los paquetes, el workflow se detiene sin subir nada (volvé a ejecutarlo más tarde).
+- **Agregar una tecnología:** en la próxima ejecución se le cargan las descargas de las últimas 52 semanas; las estrellas arrancan ese día.
+
+Para cambiar el día u horario, editá el nodo **Cada viernes**. El día de corte de las semanas (viernes) es parte del formato de los datos: cambiarlo requiere ajustar también los esquemas.
 
 Si modificás un workflow en n8n, actualizá la copia del repo con:
 
