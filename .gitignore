@@ -1,0 +1,20 @@
+# Dependencias y builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Variables de entorno: nunca se suben (solo el .env.example)
+.env
+.env.*
+!.env.example
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*

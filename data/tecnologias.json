@@ -1,0 +1,57 @@
+{
+  "categorias": [
+    { "id": "frontend", "nombre": "Frontend" },
+    { "id": "meta-frameworks", "nombre": "Meta-frameworks" },
+    { "id": "backend", "nombre": "Backend Node" },
+    { "id": "orm", "nombre": "ORM y bases de datos" },
+    { "id": "testing", "nombre": "Testing" },
+    { "id": "build", "nombre": "Build y herramientas" },
+    { "id": "estilos", "nombre": "Estilos" },
+    { "id": "ia", "nombre": "IA" }
+  ],
+  "tecnologias": [
+    { "id": "react", "nombre": "React", "categoria": "frontend", "npm": "react", "github": "react/react", "descripcion": "Librería para construir interfaces a partir de componentes." },
+    { "id": "vue", "nombre": "Vue", "categoria": "frontend", "npm": "vue", "github": "vuejs/core", "descripcion": "Framework progresivo para interfaces, con reactividad integrada." },
+    { "id": "angular", "nombre": "Angular", "categoria": "frontend", "npm": "@angular/core", "github": "angular/angular", "descripcion": "Framework completo de Google para aplicaciones web con TypeScript." },
+    { "id": "svelte", "nombre": "Svelte", "categoria": "frontend", "npm": "svelte", "github": "sveltejs/svelte", "descripcion": "Compilador que convierte componentes en JavaScript mínimo, sin runtime pesado." },
+    { "id": "solid", "nombre": "Solid", "categoria": "frontend", "npm": "solid-js", "github": "solidjs/solid", "descripcion": "Librería de interfaces con reactividad fina y sin DOM virtual." },
+    { "id": "preact", "nombre": "Preact", "categoria": "frontend", "npm": "preact", "github": "preactjs/preact", "descripcion": "Alternativa a React de 3 kB con la misma API moderna." },
+
+    { "id": "next", "nombre": "Next.js", "categoria": "meta-frameworks", "npm": "next", "github": "vercel/next.js", "descripcion": "Framework de React con renderizado en servidor, rutas y API integradas." },
+    { "id": "nuxt", "nombre": "Nuxt", "categoria": "meta-frameworks", "npm": "nuxt", "github": "nuxt/nuxt", "descripcion": "Framework full-stack basado en Vue." },
+    { "id": "astro", "nombre": "Astro", "categoria": "meta-frameworks", "npm": "astro", "github": "withastro/astro", "descripcion": "Framework para sitios de contenido, que envía el mínimo JavaScript posible." },
+    { "id": "react-router", "nombre": "React Router", "categoria": "meta-frameworks", "npm": "react-router", "github": "remix-run/react-router", "descripcion": "Router de React que, desde la v7, incluye el modo framework heredado de Remix." },
+    { "id": "sveltekit", "nombre": "SvelteKit", "categoria": "meta-frameworks", "npm": "@sveltejs/kit", "github": "sveltejs/kit", "descripcion": "Framework de aplicaciones basado en Svelte." },
+
+    { "id": "express", "nombre": "Express", "categoria": "backend", "npm": "express", "github": "expressjs/express", "descripcion": "Framework web minimalista y veterano para Node.js." },
+    { "id": "fastify", "nombre": "Fastify", "categoria": "backend", "npm": "fastify", "github": "fastify/fastify", "descripcion": "Framework web para Node.js enfocado en rendimiento y validación por esquemas." },
+    { "id": "nestjs", "nombre": "NestJS", "categoria": "backend", "npm": "@nestjs/core", "github": "nestjs/nest", "descripcion": "Framework de backend estructurado con módulos, inyección de dependencias y TypeScript." },
+    { "id": "hono", "nombre": "Hono", "categoria": "backend", "npm": "hono", "github": "honojs/hono", "descripcion": "Framework web ultraliviano basado en estándares web, que corre en cualquier runtime." },
+    { "id": "koa", "nombre": "Koa", "categoria": "backend", "npm": "koa", "github": "koajs/koa", "descripcion": "Framework web minimalista del equipo original de Express, basado en async/await." },
+
+    { "id": "prisma", "nombre": "Prisma", "categoria": "orm", "npm": "prisma", "github": "prisma/orm", "descripcion": "ORM con esquema declarativo, migraciones y cliente tipado." },
+    { "id": "drizzle", "nombre": "Drizzle", "categoria": "orm", "npm": "drizzle-orm", "github": "drizzle-team/drizzle-orm", "descripcion": "ORM liviano y tipado, con una sintaxis cercana a SQL." },
+    { "id": "sequelize", "nombre": "Sequelize", "categoria": "orm", "npm": "sequelize", "github": "sequelize/sequelize", "descripcion": "ORM clásico para bases SQL en Node.js." },
+    { "id": "typeorm", "nombre": "TypeORM", "categoria": "orm", "npm": "typeorm", "github": "typeorm/typeorm", "descripcion": "ORM basado en decoradores, para TypeScript y JavaScript." },
+    { "id": "mongoose", "nombre": "Mongoose", "categoria": "orm", "npm": "mongoose", "github": "Automattic/mongoose", "descripcion": "Modelado de objetos para MongoDB con esquemas y validación." },
+
+    { "id": "jest", "nombre": "Jest", "categoria": "testing", "npm": "jest", "github": "jestjs/jest", "descripcion": "Framework de testing todo en uno para JavaScript." },
+    { "id": "vitest", "nombre": "Vitest", "categoria": "testing", "npm": "vitest", "github": "vitest-dev/vitest", "descripcion": "Framework de testing rápido, impulsado por Vite y compatible con Jest." },
+    { "id": "playwright", "nombre": "Playwright", "categoria": "testing", "npm": "@playwright/test", "github": "microsoft/playwright", "descripcion": "Testing end-to-end en Chromium, Firefox y WebKit." },
+    { "id": "cypress", "nombre": "Cypress", "categoria": "testing", "npm": "cypress", "github": "cypress-io/cypress", "descripcion": "Testing end-to-end y de componentes que corre dentro del navegador." },
+
+    { "id": "vite", "nombre": "Vite", "categoria": "build", "npm": "vite", "github": "vitejs/vite", "descripcion": "Herramienta de desarrollo y build con servidor instantáneo." },
+    { "id": "webpack", "nombre": "Webpack", "categoria": "build", "npm": "webpack", "github": "webpack/webpack", "descripcion": "Empaquetador de módulos muy configurable y de amplia adopción." },
+    { "id": "esbuild", "nombre": "esbuild", "categoria": "build", "npm": "esbuild", "github": "evanw/esbuild", "descripcion": "Empaquetador y transpilador extremadamente rápido, escrito en Go." },
+    { "id": "rspack", "nombre": "Rspack", "categoria": "build", "npm": "@rspack/core", "github": "web-infra-dev/rspack", "descripcion": "Empaquetador en Rust compatible con el ecosistema de Webpack." },
+
+    { "id": "tailwindcss", "nombre": "Tailwind CSS", "categoria": "estilos", "npm": "tailwindcss", "github": "tailwindlabs/tailwindcss", "descripcion": "Framework de CSS basado en clases utilitarias." },
+    { "id": "bootstrap", "nombre": "Bootstrap", "categoria": "estilos", "npm": "bootstrap", "github": "twbs/bootstrap", "descripcion": "Kit de componentes y grilla CSS clásico." },
+    { "id": "styled-components", "nombre": "styled-components", "categoria": "estilos", "npm": "styled-components", "github": "styled-components/styled-components", "descripcion": "CSS-in-JS con template literals para componentes de React." },
+
+    { "id": "openai", "nombre": "OpenAI SDK", "categoria": "ia", "npm": "openai", "github": "openai/openai-node", "descripcion": "SDK oficial de OpenAI para TypeScript y JavaScript." },
+    { "id": "anthropic", "nombre": "Anthropic SDK", "categoria": "ia", "npm": "@anthropic-ai/sdk", "github": "anthropics/anthropic-sdk-typescript", "descripcion": "SDK oficial de Anthropic (Claude) para TypeScript y JavaScript." },
+    { "id": "langchain", "nombre": "LangChain", "categoria": "ia", "npm": "langchain", "github": "langchain-ai/langchainjs", "descripcion": "Framework para construir aplicaciones y agentes con modelos de lenguaje." },
+    { "id": "vercel-ai", "nombre": "Vercel AI SDK", "categoria": "ia", "npm": "ai", "github": "vercel/ai", "descripcion": "Toolkit de TypeScript para integrar modelos de IA en aplicaciones web." }
+  ]
+}

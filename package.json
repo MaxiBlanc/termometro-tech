@@ -1,0 +1,20 @@
+{
+  "name": "termometro-tech",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Popularidad y evolución de tecnologías de programación, actualizada cada semana con n8n.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validar": "tsx scripts/validar-datos.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
+  }
+}

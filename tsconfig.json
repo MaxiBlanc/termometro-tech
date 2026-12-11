@@ -1,0 +1,18 @@
+{
+  // Configuración para los scripts de Node (validador) y los esquemas compartidos.
+  // La web va a tener su propio tsconfig cuando se cree con Vite.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["scripts", "web/src/datos"]
+}

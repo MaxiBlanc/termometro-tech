@@ -1,0 +1,3 @@
+# Finales de línea LF en el repo, también en Windows.
+# n8n sube los JSON con LF: así no aparecen diffs falsos por CRLF.
+* text=auto eol=lf
