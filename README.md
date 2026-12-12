@@ -151,6 +151,8 @@ Están exportados en [`n8n/workflows/`](n8n/workflows). Para usarlos en otra ins
 
 #### Cómo funciona la actualización semanal
 
+![Workflow semanal en n8n: revisa si falta la semana, consulta npm y GitHub, calcula, pide el resumen a Gemini y sube los datos](docs/capturas/n8n.png)
+
 - **Semana:** se identifica por su viernes y mide los 7 días cerrados anteriores (viernes a jueves, UTC).
 - **Compu apagada:** el disparador tiene *If Execution Is Missed → Run the Most Recent Missed Execution*, así que corre apenas n8n arranca. Si pasaron varias semanas, el historial se completa solo (las descargas se recalculan para las últimas 52 semanas).
 - **Sin duplicados:** primero se fija si `data/semanas/<viernes>.json` ya existe. Si existe, termina sin hacer nada, así que ejecutarlo a mano dos veces es seguro.
