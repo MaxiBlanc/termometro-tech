@@ -109,7 +109,7 @@ function Salud({ t }: { t: Fila }) {
         </div>
         <div>
           <dt>Commits en los últimos 30 días</dt>
-          <dd className="cifras">{numeroEntero(t.commits30d)}</dd>
+          <dd>{numeroEntero(t.commits30d)}</dd>
         </div>
         <div>
           <dt>Última versión en npm</dt>
@@ -121,19 +121,19 @@ function Salud({ t }: { t: Fila }) {
         </div>
         <div>
           <dt>Issues abiertos</dt>
-          <dd className="cifras">{numeroEntero(t.issuesAbiertos)}</dd>
+          <dd>{numeroEntero(t.issuesAbiertos)}</dd>
         </div>
         <div>
           <dt>Pull requests abiertos</dt>
-          <dd className="cifras">{numeroEntero(t.prsAbiertos)}</dd>
+          <dd>{numeroEntero(t.prsAbiertos)}</dd>
         </div>
         <div>
           <dt>Estrellas</dt>
-          <dd className="cifras">{numeroEntero(t.estrellas)}</dd>
+          <dd>{numeroEntero(t.estrellas)}</dd>
         </div>
         <div>
           <dt>Forks</dt>
-          <dd className="cifras">{numeroEntero(t.forks)}</dd>
+          <dd>{numeroEntero(t.forks)}</dd>
         </div>
       </dl>
       <p className={estilos.nota}>

@@ -1,39 +1,89 @@
 # Termómetro Tech
 
-Popularidad y evolución de tecnologías de programación (frameworks, librerías y herramientas), actualizada automáticamente cada semana con **n8n**.
+Popularidad y evolución de 36 tecnologías web (frameworks, librerías y herramientas), con datos de npm y GitHub que **n8n** actualiza solo cada semana.
 
 **Ver la web: https://maxiblanc.github.io/termometro-tech/**
 
-> 🚧 En construcción. Este README se completa a medida que avanza el proyecto.
+[![Publicar web](https://github.com/MaxiBlanc/termometro-tech/actions/workflows/publicar.yml/badge.svg)](https://github.com/MaxiBlanc/termometro-tech/actions/workflows/publicar.yml)
+
+![Inicio: cada tecnología pintada según cuánto variaron sus descargas en el último mes](docs/capturas/inicio.png)
 
 ## Qué resuelve
 
 Elegir una tecnología suele basarse en impresiones. Termómetro Tech junta en un solo lugar datos públicos y comparables:
 
 - **Adopción:** descargas semanales en npm.
-- **Comunidad y salud del proyecto:** estrellas, forks, issues y PRs abiertos, último release y actividad reciente en GitHub.
-- **Tendencia:** variaciones semanales y mensuales, y qué tecnologías más crecieron o cayeron.
-- **Contexto:** un resumen semanal en español generado con IA (Google Gemini).
+- **Tendencia:** variación semanal y mensual, y qué tecnologías más crecieron o cayeron.
+- **Salud del proyecto:** actividad reciente, versiones, issues y PRs abiertos, estrellas y forks en GitHub.
+- **Contexto:** un resumen semanal en español escrito con IA (Google Gemini).
 
-## Arquitectura (sin servidor ni base de datos)
+| Comparador (modo oscuro) | Ficha de una tecnología |
+|---|---|
+| ![Comparador con cuatro tecnologías en base 100](docs/capturas/comparar-oscuro.png) | ![Ficha de Hono con historial y salud del proyecto](docs/capturas/ficha.png) |
 
+## Arquitectura
+
+No hay servidor ni base de datos: los datos son archivos JSON versionados en este repo.
+
+```mermaid
+flowchart LR
+  subgraph APIs
+    npm[npm<br/>descargas y versión]
+    gh[GitHub<br/>estrellas y actividad]
+    gem[Gemini<br/>resumen en texto]
+  end
+  subgraph PC[PC personal, en Docker]
+    n8n[n8n<br/>viernes 12:00]
+  end
+  subgraph Repo[Repositorio en GitHub]
+    data[(data/*.json)]
+    act[GitHub Actions<br/>valida y compila]
+  end
+  pages[GitHub Pages]
+  web[Navegador]
+
+  npm --> n8n
+  gh --> n8n
+  n8n <--> gem
+  n8n -- un commit por semana --> data
+  data -- push --> act
+  act --> pages
+  pages --> web
 ```
-APIs (npm + GitHub + Gemini) → n8n (Docker, semanal) → JSON en data/ (commit en GitHub) → GitHub Actions → GitHub Pages
-```
 
-- La web es estática y lee los JSON de `data/`.
-- n8n corre en Docker en una compu personal. Cada semana consulta las APIs, calcula los datos, pide el resumen a Gemini y sube todo en **un solo commit** por la API de GitHub.
-- Cada commit dispara GitHub Actions, que **valida los datos**, compila la web y la publica.
-- Los secretos (token de GitHub y clave de Gemini) viven solo en las credenciales de n8n, nunca en el repo.
+- **n8n** consulta las APIs, calcula las variaciones, pide el resumen a Gemini y sube todo en **un solo commit**.
+- **GitHub Actions** valida los datos antes de publicar. Si vienen rotos, queda en línea la versión anterior.
+- **La web** es estática: descarga los JSON y arma las páginas en el navegador.
+- **Los secretos** (token de GitHub y clave de Gemini) viven solo en las credenciales de n8n, nunca en el repo.
+
+### Tecnologías
+
+React, TypeScript, Vite, React Router, Recharts, zod y CSS Modules. n8n en Docker para la automatización, y GitHub Actions y Pages para publicar.
+
+### Decisiones de diseño
+
+| Decisión | Por qué |
+|---|---|
+| JSON en el repo en vez de base de datos | Los datos cambian una vez por semana y son chicos. Es gratis, no hay nada que mantener y cada semana queda en el historial de git. |
+| Esquemas de zod como única definición | De ahí salen los tipos, el validador de Actions y el control de la web: no pueden desincronizarse. |
+| Recalcular 52 semanas en cada ejecución | La misma lógica completa semanas perdidas, carga tecnologías nuevas y toma correcciones de npm. |
+| Comparador en base 100 en vez de dos ejes | Dos ejes permiten "acomodar" las curvas para que digan cualquier cosa. |
+
+### Límites conocidos
+
+- Las descargas de npm incluyen instalaciones automáticas: miden adopción, no popularidad.
+- GitHub no se consulta hacia atrás, así que el historial de estrellas empieza el 11/12/2026.
+- GitHub Pages no conoce las rutas de React: al entrar directo a una página interna responde 404 con la app adentro. Se ve bien, pero los buscadores pueden no indexarla.
 
 ## Estructura
 
 ```
-data/            Datos: los genera n8n (salvo tecnologias.json, que se edita a mano)
-n8n/             docker-compose y workflows exportados
-web/             Sitio (Vite + React + TypeScript)
-scripts/         Validador de los datos
-docs/            Guías y capturas
+.github/workflows/   Publicación en GitHub Pages
+data/                Datos: los genera n8n (salvo tecnologias.json, que se edita a mano)
+docs/                Guía de credenciales y capturas
+n8n/                 docker-compose y workflows exportados
+scripts/             Validador de datos y exportador de workflows
+web/                 Sitio (Vite + React + TypeScript)
 ```
 
 ## Datos
@@ -56,6 +106,8 @@ npm run validar
 ## Cómo correrlo
 
 ### La web
+
+Necesitás Node 22.22 o más nuevo.
 
 ```bash
 npm install

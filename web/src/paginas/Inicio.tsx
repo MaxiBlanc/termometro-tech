@@ -66,7 +66,7 @@ function ListaDestacados({ titulo, items, porId, vacio }: { titulo: string; item
             return (
               <li key={id}>
                 <Link to={`/tecnologia/${id}`}>{fila?.nombre ?? id}</Link>
-                <span className={`cifras ${estilos.descargas}`}>{numeroCompacto(fila?.descargas ?? null)} / semana</span>
+                <span className={estilos.descargas}>{numeroCompacto(fila?.descargas ?? null)} / semana</span>
                 <Variacion valor={variacion} />
               </li>
             );

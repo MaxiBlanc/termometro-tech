@@ -9,7 +9,7 @@ const DESCRIPCION = { sube: 'subió', baja: 'bajó', estable: 'estable', 'sin-da
 export function Variacion({ valor }: { valor: number | null }) {
   const t = tendencia(valor);
   return (
-    <span className={`cifras ${estilos.variacion} ${estilos[t]}`} title={DESCRIPCION[t]}>
+    <span className={`${estilos.variacion} ${estilos[t]}`} title={DESCRIPCION[t]}>
       {SIMBOLO[t] && (
         <span className={estilos.flecha} aria-hidden="true">
           {SIMBOLO[t]}

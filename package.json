@@ -5,7 +5,7 @@
   "description": "Popularidad y evolución de tecnologías de programación, actualizada cada semana con n8n.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.22.0"
   },
   "scripts": {
     "dev": "vite",
