@@ -26,7 +26,7 @@ Elegir una tecnología suele basarse en impresiones. Termómetro Tech junta en u
 No hay servidor ni base de datos: los datos son archivos JSON versionados en este repo.
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph APIs
     npm[npm<br/>descargas y versión]
     gh[GitHub<br/>estrellas y actividad]
