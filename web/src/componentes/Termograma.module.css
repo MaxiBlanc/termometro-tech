@@ -114,7 +114,8 @@
   color: color-mix(in oklab, var(--tinta) 72%, transparent);
 }
 
-@media (max-width: 60rem) {
+/* Con menos de 72rem, seis celdas por fila no alcanzan para nombre y cifras. */
+@media (max-width: 72rem) {
   .celdas {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

@@ -1,5 +1,7 @@
 .pagina {
   display: grid;
+  /* minmax(0, …): el contenido ancho se desplaza adentro de su caja, no estira la página. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
   max-width: var(--ancho-max);

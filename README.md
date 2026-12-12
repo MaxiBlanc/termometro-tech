@@ -2,6 +2,8 @@
 
 Popularidad y evolución de tecnologías de programación (frameworks, librerías y herramientas), actualizada automáticamente cada semana con **n8n**.
 
+**Ver la web: https://maxiblanc.github.io/termometro-tech/**
+
 > 🚧 En construcción. Este README se completa a medida que avanza el proyecto.
 
 ## Qué resuelve
