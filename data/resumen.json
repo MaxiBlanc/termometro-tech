@@ -1,29 +1,42 @@
 {
-  "semana": "2026-12-11",
-  "generadoEn": "2026-12-11T20:09:06.386Z",
+  "semana": "2026-12-18",
+  "generadoEn": "2026-12-18T23:02:12.448Z",
   "modelo": "gemini-3.5-flash-lite",
-  "texto": "En el termómetro tech de la semana del 4 al 10 de diciembre de 2026, el ecosistema de desarrollo muestra un crecimiento sostenido en npm. Entre los mayores incrementos mensuales destacan Solid con +24,9 %, Svelte con +22,6 %, y el Anthropic SDK con +21,3 %, impulsado por una alta adopción en pipelines y dependencias de inteligencia artificial.\n\nEn cuanto al volumen de descargas, herramientas esenciales como esbuild lideran con 467,6 M y un +12,3 % mensual, seguidas de cerca por Vite con 312,7 M y un +16,4 %. En el segmento frontend, React se mantiene a la cabeza con 291,2 M de descargas y un +14,8 %, mientras que en el backend Node, Express alcanza 225,4 M con un incremento del +16,0 %.",
+  "texto": "Entre el 11 y el 17 de diciembre de 2026, el ecosistema de desarrollo mostró movimientos interesantes en las descargas semanales de npm frente a 4 semanas atrás. Koa lideró el crecimiento mensual con un +14,0 %, seguido muy de cerca por Solid con un +13,9 % y el Anthropic SDK con un +12,9 %. Astro también destacó con un incremento del +12,8 %.\n\nEn las categorías principales, React alcanzó los 298,9 M de descargas con un aumento del +8,6 %, mientras que Express llegó a los 227,7 M con un +9,1 %. En herramientas de compilación, esbuild lideró con 477,6 M de descargas y un +7,4 %, y Vite registró 323,2 M con un +11,6 %. \n\nPor el lado de las caídas, Mongoose retrocedió un -5,6 % hasta los 9,2 M de descargas. Next.js bajó un -2,6 % situándose en los 96,6 M, y Playwright mostró estabilidad con un -0,9 % y 138,1 M de descargas.",
   "masCrecieron": [
     {
-      "id": "solid",
-      "variacion": 0.2487
+      "id": "koa",
+      "variacion": 0.1398
     },
     {
-      "id": "svelte",
-      "variacion": 0.2264
+      "id": "solid",
+      "variacion": 0.1392
     },
     {
       "id": "anthropic",
-      "variacion": 0.2133
+      "variacion": 0.1289
     },
     {
-      "id": "openai",
-      "variacion": 0.1926
+      "id": "astro",
+      "variacion": 0.1277
     },
     {
-      "id": "hono",
-      "variacion": 0.1748
+      "id": "sequelize",
+      "variacion": 0.1253
     }
   ],
-  "masCayeron": []
+  "masCayeron": [
+    {
+      "id": "mongoose",
+      "variacion": -0.0556
+    },
+    {
+      "id": "next",
+      "variacion": -0.0261
+    },
+    {
+      "id": "playwright",
+      "variacion": -0.0085
+    }
+  ]
 }
